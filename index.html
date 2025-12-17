@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Media Digital Windu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .hidden-section {
+            display: none !important;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        /* Loading animation */
+        .loader {
+            border-top-color: #3498db;
+            animation: spinner 1.5s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 min-h-screen text-gray-800">
+
+    <!-- LOGIN SECTION -->
+    <div id="loginSection" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+        <div class="glass-effect p-6 sm:p-8 rounded-2xl shadow-2xl w-full max-w-sm sm:max-w-md text-center animate-fade-in mx-2">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 shadow-lg">
+                <i class="fa-solid fa-lock text-2xl sm:text-3xl"></i>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold mb-2 text-gray-800">Akses Terbatas</h1>
+            <p class="text-gray-500 mb-6 text-xs sm:text-sm leading-relaxed">Masukkan kode akses untuk Media Digital Windu.</p>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div class="relative">
+                    <i class="fa-solid fa-key absolute left-4 top-3.5 text-gray-400"></i>
+                    <input type="password" id="passwordInput" placeholder="Masukkan Password" 
+                        class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none transition bg-gray-50 text-sm sm:text-base">
+                </div>
+                <div id="loginError" class="text-red-500 text-xs sm:text-sm font-semibold hidden bg-red-50 p-2 rounded">Password salah!</div>
+                <button type="submit" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg transition transform active:scale-95 text-sm sm:text-base">
+                    Buka Aplikasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP SECTION -->
+    <div id="mainAppSection" class="hidden-section pb-20">
+        <!-- Navbar -->
+        <nav class="bg-white/10 backdrop-blur-md border-b border-white/20 text-white p-3 sm:p-4 sticky top-0 z-50 shadow-sm">
+            <div class="max-w-4xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <i class="fa-solid fa-layer-group text-xl sm:text-2xl text-yellow-300"></i>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide truncate max-w-[150px] sm:max-w-none">Media <span class="text-yellow-300">Windu</span></h1>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="fetchFromSheet()" class="hover:bg-white/20 p-2 rounded-full transition w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center" title="Refresh Data">
+                        <i class="fa-solid fa-sync-alt" id="refreshIcon"></i>
+                    </button>
+                    <button onclick="toggleSettings()" class="hover:bg-white/20 p-2 rounded-full transition w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center" title="Pengaturan">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <button onclick="requestLogout()" class="bg-red-500/80 hover:bg-red-600 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-4xl mx-auto mt-4 sm:mt-8 px-3 sm:px-4 animate-fade-in">
+            
+            <!-- Statistik Singkat -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8 text-white">
+                <div class="bg-white/20 backdrop-blur rounded-xl p-4 border border-white/10 flex flex-col justify-between h-full">
+                    <h3 class="text-xs sm:text-sm opacity-80">Total Aplikasi</h3>
+                    <p class="text-2xl sm:text-3xl font-bold mt-1" id="totalApps">0</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur rounded-xl p-4 border border-white/10 flex flex-col justify-between h-full">
+                    <h3 class="text-xs sm:text-sm opacity-80">Aplikasi Bulan Ini</h3>
+                    <p class="text-2xl sm:text-3xl font-bold mt-1" id="monthApps">0</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur rounded-xl p-4 border border-white/10 flex items-center justify-between sm:col-span-2 md:col-span-1">
+                    <div>
+                        <h3 class="text-xs sm:text-sm opacity-80">Penyimpanan Cloud</h3>
+                        <p class="text-xs sm:text-sm font-bold mt-1 truncate" id="sheetStatus">Menghubungkan...</p>
+                    </div>
+                    <i class="fa-solid fa-cloud text-xl sm:text-2xl opacity-50"></i>
+                </div>
+            </div>
+
+            <!-- Form Input Section -->
+            <div class="glass-effect rounded-2xl shadow-2xl p-4 sm:p-6 mb-6 sm:mb-8">
+                <div class="flex items-center gap-3 mb-4 sm:mb-6 border-b pb-4 border-gray-200">
+                    <div class="bg-blue-600 text-white w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-plus text-sm sm:text-base"></i>
+                    </div>
+                    <h2 class="text-lg sm:text-2xl font-bold text-gray-800">Catat Aplikasi Baru</h2>
+                </div>
+
+                <form id="appForm" class="space-y-4 sm:space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-600 mb-1 sm:mb-2">Nama Aplikasi</label>
+                            <input type="text" id="appName" required placeholder="Nama aplikasi..." 
+                                class="w-full px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg bg-gray-50 border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm sm:text-base">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-600 mb-1 sm:mb-2">Tanggal Pembuatan</label>
+                            <input type="date" id="appDate" required onchange="calculateDay()"
+                                class="w-full px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg bg-gray-50 border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm sm:text-base">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-600 mb-1 sm:mb-2">Hari</label>
+                            <input type="text" id="appDay" readonly placeholder="Otomatis..." 
+                                class="w-full px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg bg-gray-100 border border-gray-300 text-gray-500 font-medium cursor-not-allowed text-sm sm:text-base">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-600 mb-1 sm:mb-2">Email Akun</label>
+                            <input type="email" id="appEmail" required placeholder="email@akun.com"
+                                class="w-full px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg bg-gray-50 border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm sm:text-base">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-gray-600 mb-1 sm:mb-2">Link Aplikasi</label>
+                        <div class="flex">
+                            <span class="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-300 bg-gray-100 text-gray-500">
+                                <i class="fa-solid fa-link"></i>
+                            </span>
+                            <input type="url" id="appLink" required placeholder="https://..." 
+                                class="w-full px-3 py-2.5 sm:px-4 sm:py-3 rounded-r-lg bg-gray-50 border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm sm:text-base">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 sm:pt-4">
+                        <button type="submit" id="submitBtn"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 text-sm sm:text-base">
+                            <i class="fa-solid fa-save"></i> Simpan ke Cloud
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Data Display Section -->
+            <div class="glass-effect rounded-2xl shadow-2xl p-4 sm:p-6 mb-8">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 border-b pb-4 border-gray-200 gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-indigo-600 text-white w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center">
+                            <i class="fa-solid fa-list text-sm sm:text-base"></i>
+                        </div>
+                        <h2 class="text-lg sm:text-2xl font-bold text-gray-800">Riwayat Permanen</h2>
+                    </div>
+                    <button onclick="exportToCSV()" class="text-xs sm:text-sm text-green-600 hover:text-green-800 font-semibold flex items-center gap-1 bg-green-50 px-3 py-1.5 rounded-full transition">
+                        <i class="fa-solid fa-file-csv"></i> Ekspor CSV
+                    </button>
+                </div>
+
+                <div class="mb-4 relative">
+                    <i class="fa-solid fa-search absolute left-3 top-3 sm:top-3.5 text-gray-400 text-sm"></i>
+                    <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="Cari nama aplikasi..." 
+                        class="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+
+                <div class="overflow-x-auto rounded-lg border border-gray-200 custom-scrollbar">
+                    <table class="w-full text-left border-collapse min-w-[650px]">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-600 text-xs sm:text-sm uppercase tracking-wider">
+                                <th class="p-3 sm:p-4 font-bold w-12 text-center">No</th>
+                                <th class="p-3 sm:p-4 font-bold">Nama Aplikasi</th>
+                                <th class="p-3 sm:p-4 font-bold">Waktu Buat</th>
+                                <th class="p-3 sm:p-4 font-bold">Email Akun</th>
+                                <th class="p-3 sm:p-4 font-bold">Akses</th>
+                                <th class="p-3 sm:p-4 font-bold text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appTableBody" class="text-xs sm:text-sm divide-y divide-gray-200 bg-white">
+                            <tr>
+                                <td colspan="6" class="p-12 text-center">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-10 w-10"></div>
+                                        <p class="text-gray-500">Sinkronisasi data Cloud...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-[60] backdrop-blur-sm p-4">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full shadow-2xl animate-fade-in">
+            <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-server text-blue-600"></i> Pengaturan Database Cloud
+            </h3>
+            <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+                Pastikan URL Apps Script Anda benar agar riwayat aplikasi tidak pernah hilang.
+            </p>
+            <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/..." 
+                class="w-full p-3 border rounded-lg mb-4 text-xs bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500">
+            <div class="flex justify-end gap-2">
+                <button onclick="toggleSettings()" class="px-4 py-2 text-xs text-gray-600 hover:bg-gray-100 rounded-lg font-semibold">Batal</button>
+                <button onclick="saveSettings()" class="px-4 py-2 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold shadow-lg">Terapkan URL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Modal -->
+    <div id="logoutModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-[70] backdrop-blur-sm p-4">
+        <div class="glass-effect bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl text-center animate-fade-in">
+            <div class="w-12 h-12 bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-right-from-bracket text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-2">Ingin Keluar?</h3>
+            <p class="text-xs text-gray-600 mb-6 leading-relaxed">Data Anda tetap aman di Cloud. Anda perlu password untuk masuk kembali.</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeLogoutModal()" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold">Batal</button>
+                <button onclick="confirmLogout()" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold shadow-lg">Ya, Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto bg-gray-800 text-white px-6 py-3 rounded-xl shadow-2xl transform translate-y-24 transition duration-300 flex items-center gap-3 z-[100] text-sm justify-center sm:justify-start">
+        <i id="toastIcon" class="fa-solid fa-check-circle text-green-400"></i>
+        <span id="toastMsg">Berhasil!</span>
+    </div>
+
+    <script>
+        // --- State ---
+        const PASSWORD_KEY = "mahatma0903";
+        let appsData = []; // Data akan selalu ditarik dari Cloud
+        let scriptURL = localStorage.getItem('winduScriptURL') || 'https://script.google.com/macros/s/AKfycbyTAavb85wVYpuCKh9icvdLaQoMdmrBX93e0V5p8jyr1MLCsWbW0Ri2tHWPqJ2hhnM9RQ/exec';
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            if (localStorage.getItem('winduAuthSession') === 'true') {
+                document.getElementById('appDate').valueAsDate = new Date();
+                calculateDay();
+                fetchFromSheet(); // Tarik data saat pertama kali buka
+            }
+        });
+
+        // --- Auth ---
+        function checkAuth() {
+            const isAuth = localStorage.getItem('winduAuthSession') === 'true';
+            document.getElementById('loginSection').classList.toggle('hidden-section', isAuth);
+            document.getElementById('mainAppSection').classList.toggle('hidden-section', !isAuth);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('passwordInput').value;
+            if (input === PASSWORD_KEY) {
+                localStorage.setItem('winduAuthSession', 'true');
+                document.getElementById('loginError').classList.add('hidden');
+                document.getElementById('passwordInput').value = ''; 
+                checkAuth();
+                fetchFromSheet();
+                showToast("Selamat Datang Kembali!");
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+                const inp = document.getElementById('passwordInput');
+                inp.classList.add('border-red-500', 'ring-2', 'ring-red-200');
+                setTimeout(() => inp.classList.remove('border-red-500', 'ring-2', 'ring-red-200'), 1000);
+            }
+        }
+
+        function requestLogout() { document.getElementById('logoutModal').classList.remove('hidden'); }
+        function closeLogoutModal() { document.getElementById('logoutModal').classList.add('hidden'); }
+        function confirmLogout() {
+            localStorage.removeItem('winduAuthSession');
+            location.reload();
+        }
+
+        // --- Logic ---
+        function calculateDay() {
+            const dateInput = document.getElementById('appDate').value;
+            if (!dateInput) return;
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const date = new Date(dateInput);
+            document.getElementById('appDay').value = days[date.getDay()];
+        }
+
+        async function fetchFromSheet() {
+            if (!scriptURL) {
+                updateConnectionStatus(false);
+                return;
+            }
+
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('fa-spin');
+            
+            try {
+                // Gunakan URL parameter untuk membedakan request
+                const res = await fetch(`${scriptURL}?action=getAll&t=${Date.now()}`);
+                const data = await res.json();
+                
+                if (Array.isArray(data)) {
+                    // Balik urutan agar data terbaru di atas
+                    appsData = data.map((r, i) => ({
+                        id: i,
+                        name: r.nama || r.Nama,
+                        date: r.tanggal || r.Tanggal,
+                        day: r.hari || r.Hari,
+                        email: r.email || r.Email,
+                        link: r.link || r.Link,
+                        synced: true
+                    })).reverse();
+                    
+                    renderTable();
+                    updateStats();
+                    updateConnectionStatus(true);
+                }
+            } catch (e) {
+                console.error("Sync Error:", e);
+                updateConnectionStatus(false);
+                showToast("Gagal mengambil data Cloud", true);
+            } finally {
+                icon.classList.remove('fa-spin');
+            }
+        }
+
+        document.getElementById('appForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!scriptURL) {
+                showToast("URL Database belum diatur!", true);
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const originalContent = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...`;
+
+            const formData = new FormData();
+            formData.append('nama', document.getElementById('appName').value);
+            formData.append('tanggal', document.getElementById('appDate').value);
+            formData.append('hari', document.getElementById('appDay').value);
+            formData.append('email', document.getElementById('appEmail').value);
+            formData.append('link', document.getElementById('appLink').value);
+
+            try {
+                const response = await fetch(scriptURL, { method: 'POST', body: formData });
+                if (response.ok) {
+                    showToast("Data Tersimpan Permanen!");
+                    document.getElementById('appForm').reset();
+                    document.getElementById('appDate').valueAsDate = new Date();
+                    calculateDay();
+                    // Ambil data terbaru dari cloud setelah menyimpan
+                    await fetchFromSheet(); 
+                }
+            } catch (error) {
+                showToast("Gagal menyimpan ke Cloud", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+            }
+        });
+
+        function renderTable() {
+            const tbody = document.getElementById('appTableBody');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = appsData.filter(app => app.name.toLowerCase().includes(search));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-12 text-center text-gray-400">Data tidak ditemukan dalam riwayat.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((app, idx) => `
+                <tr class="hover:bg-gray-50 transition border-b border-gray-100">
+                    <td class="p-3 sm:p-4 text-gray-400 font-medium text-center">${filtered.length - idx}</td>
+                    <td class="p-3 sm:p-4 font-bold text-gray-800">${app.name}</td>
+                    <td class="p-3 sm:p-4 whitespace-nowrap">
+                        <span class="bg-indigo-50 text-indigo-700 py-1 px-2 rounded-md text-[10px] font-bold uppercase">
+                            ${app.day}, ${app.date}
+                        </span>
+                    </td>
+                    <td class="p-3 sm:p-4 text-gray-600 italic text-[11px] sm:text-xs font-medium">${app.email}</td>
+                    <td class="p-3 sm:p-4">
+                        <a href="${app.link}" target="_blank" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold hover:bg-blue-700 inline-flex items-center gap-1 shadow-sm transition">
+                            LIHAT <i class="fa-solid fa-external-link-alt"></i>
+                        </a>
+                    </td>
+                    <td class="p-3 sm:p-4 text-center">
+                        <span class="text-green-500 flex items-center justify-center gap-1 font-bold text-[10px]">
+                            <i class="fa-solid fa-cloud"></i> CLOUD
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalApps').innerText = appsData.length;
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            const thisMonthCount = appsData.filter(app => String(app.date).startsWith(currentMonth)).length;
+            document.getElementById('monthApps').innerText = thisMonthCount;
+        }
+
+        function updateConnectionStatus(connected) {
+            const el = document.getElementById('sheetStatus');
+            if (connected) {
+                el.innerText = "Terhubung (Sinkron)";
+                el.className = "text-xs font-bold mt-1 text-green-300";
+            } else {
+                el.innerText = "Offline / Gagal Hubung";
+                el.className = "text-xs font-bold mt-1 text-red-300";
+            }
+        }
+
+        function toggleSettings() { document.getElementById('settingsModal').classList.toggle('hidden'); }
+        function saveSettings() {
+            const val = document.getElementById('scriptUrlInput').value.trim();
+            if (val) {
+                localStorage.setItem('winduScriptURL', val);
+                scriptURL = val;
+                toggleSettings();
+                fetchFromSheet();
+                showToast("URL Diperbarui!");
+            }
+        }
+
+        function exportToCSV() {
+            if (appsData.length === 0) return;
+            let csv = "Nama Aplikasi,Tanggal,Hari,Email,Link\n";
+            appsData.forEach(r => csv += `"${r.name}","${r.date}","${r.day}","${r.email}","${r.link}"\n`);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `riwayat_windu_${new Date().toLocaleDateString()}.csv`;
+            link.click();
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').innerText = msg;
+            
+            if(isError) {
+                t.classList.replace('bg-gray-800', 'bg-red-600');
+                icon.classList.replace('fa-check-circle', 'fa-exclamation-circle');
+            } else {
+                t.classList.replace('bg-red-600', 'bg-gray-800');
+                icon.classList.replace('fa-exclamation-circle', 'fa-check-circle');
+            }
+
+            t.classList.remove('translate-y-24');
+            setTimeout(() => t.classList.add('translate-y-24'), 3000);
+        }
+    </script>
+</body>
+</html>
